@@ -15,7 +15,7 @@ const browser = await chromium.launch();
 
 await Promise.all(shots.map(async ({ name, query }) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  await page.goto(`http://localhost:${PORT}/${query}`);
+  await page.goto(`http://localhost:${PORT}/${query}`, { timeout: 90_000 });
   await page.waitForFunction(() => window.inkReady, undefined, { timeout: 90_000 });
   let quality = 94, image;
   do image = await page.screenshot({ type: 'jpeg', quality: quality -= 2 }); while (image.length > MAX_BYTES);

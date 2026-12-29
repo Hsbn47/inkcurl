@@ -7,7 +7,7 @@ import { faultsOf, playDrill } from '../game/lab/drill-proof.js';
 import { releaseThrough, releaseToStop } from '../game/physics/aim-weight.js';
 import { Throw, makeStone, playOut } from '../game/physics/throw-simulation.js';
 import { unsweptTwin } from '../game/replay/unswept-twin.js';
-import { describe, isSweepSave, takenOut } from '../game/replay/shot-verdict.js';
+import { describe, endingsOf, isSweepSave, takenOut } from '../game/replay/shot-verdict.js';
 
 for (const drill of DRILLS) test(`drill ${drill.id}, ${drill.family}, needs the right sweep and forgives a slow hand`, () => assert.deepEqual(faultsOf(drill), []));
 
@@ -22,6 +22,14 @@ test('SWEEP SAVE needs the save: not without a brush, not with too much', () => 
   assert.equal(verdict(playDrill(thread, [thread.sweep])), 'SWEEP SAVE');
   assert.notEqual(verdict(playDrill(thread, [])), 'SWEEP SAVE');
   assert.notEqual(verdict(playDrill(thread, [[0, 99]])), 'SWEEP SAVE');
+});
+
+test('the words beside the two lines say where each stone really ended', () => {
+  const played = playDrill(thread, [thread.sweep]), words = endingsOf({ thrown: played, twin: unsweptTwin(played) });
+  assert.deepEqual([words.real, words.twin, words.hit.id], ['IN THE HOUSE', 'GUARD', thread.marked]);
+  const alone = (speed) => { const thrown = playOut(new Throw([], { id: 'me', team: 0, release: { ...releaseToStop({ x: 0, y: 0 }, 1), ...speed } })); return endingsOf({ thrown, twin: unsweptTwin(thrown) }); };
+  assert.deepEqual(alone({}), { real: 'IN THE HOUSE', hit: null, twin: 'IN THE HOUSE' });
+  assert.equal(alone({ speed: 9 }).real, 'OUT OF PLAY');
 });
 
 test('no SWEEP SAVE when the unswept stone would have missed the guard as well', () => {

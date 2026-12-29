@@ -1,5 +1,5 @@
 // What a finished throw may be called. Every label on screen comes from here, so none can be claimed by hand.
-import { isGuard, touchesHouse } from '../physics/sheet-measures.js';
+import { HOUSE_RADIUS, isGuard, touchesHouse } from '../physics/sheet-measures.js';
 
 /**
  * SWEEP SAVE needs all three: the twin hits a guard, the real stone touched nothing, and the draw came off.
@@ -23,4 +23,12 @@ export function describe(thrown, twin, goal) {
   if (thrown.exits.some((stone) => stone.id === thrown.stone.id)) return thrown.exits.some((stone) => stone.short) ? 'HOGGED' : 'THROUGH';
   if (thrown.knocks.length) return 'CONTACT';
   return touchesHouse(thrown.stone) ? 'DRAW' : 'GUARD';
+}
+
+const placeOf = (spot) => (touchesHouse(spot) ? 'IN THE HOUSE' : spot.x < -HOUSE_RADIUS ? 'SHORT OF THE HOUSE' : 'OUTSIDE THE HOUSE');
+
+/** Where the two paths of an untouched stone ended, in words. `hit` is the stone the unswept twin ran into, or null. */
+export function endingsOf({ thrown, twin }) {
+  const hit = twin.contact && thrown.before.find((stone) => stone.id === twin.contact.id);
+  return { real: thrown.left(thrown.stone.id) ? 'OUT OF PLAY' : placeOf(thrown.stone), hit, twin: hit ? (isGuard(hit) ? 'GUARD' : 'STONE') : placeOf(twin.path.at(-1)) };
 }

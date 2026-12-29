@@ -1,7 +1,9 @@
 :root {
-  --ice: #cfe9f5; --ring: #00becb; --deep: #00636e; --ink: #0b2146; --sun: #ffc928; --twin: #7634d4; --red: #f64032; --blue: #1549df;
-  font: 600 20px/1.35 "Inter Display", Inter, "Segoe UI", system-ui, sans-serif;
-  color: var(--ink); background: var(--ice);
+  --ice: #e7f5fc; --shade: #b3d4e5; --ring: #169fb6; --deep: #176477; --ink: #142c47; --back: #253a52; --board: #f3f7fb; --sun: #ffc642; --twin: #9255d9; --red: #e94b48; --blue: #326ce6;
+  /* Panels stand a little off the picture, so each has one soft shadow and a lit top edge. */
+  --panel: linear-gradient(#20415f, #142c47 70%); --lift: 0 6px 18px rgb(8 22 50 / 0.34), inset 0 1px 0 rgb(255 255 255 / 0.2);
+  font: 600 19px/1.35 "Inter Display", Inter, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink); background: var(--ice); font-variant-numeric: tabular-nums;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -12,132 +14,157 @@ h1, h2, h3, p { margin: 0; }
 #over button { pointer-events: auto; }
 #over > * { position: absolute; }
 
-button { font: inherit; font-weight: 800; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 0; min-height: 46px; padding: 6px 16px; cursor: pointer; box-shadow: 0 4px 0 var(--ink); }
-button:hover { background: var(--sun); }
-button:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ink); }
-button:focus-visible, summary:focus-visible { outline: 4px solid var(--twin); outline-offset: 3px; }
-button.main { background: var(--ink); color: #fff; }
-button.main:hover { background: var(--twin); }
-button[aria-pressed="true"] { background: var(--sun); }
+button { font: inherit; font-weight: 750; color: var(--ink); background: linear-gradient(#fff, #dfeaf3); border: 1px solid #8fa9c0; border-radius: 9px; min-height: 44px; padding: 6px 16px; cursor: pointer; box-shadow: 0 2px 0 #8fa9c0; }
+button:hover { background: #fff; border-color: var(--ink); }
+button:active { translate: 0 2px; box-shadow: none; }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; box-shadow: 0 0 0 3px var(--ink); }
+button.main { background: linear-gradient(#ffd672, var(--sun)); border-color: #b97f00; box-shadow: 0 2px 0 #b97f00; }
+button.main:hover { background: #ffe19a; }
+button[aria-pressed="true"] { background: var(--deep); border-color: var(--deep); color: #fff; box-shadow: none; }
 
-/* Lettering that stands up off the ice, lit from the top left like everything else */
-#brand, #call, #lab b, #menu h1 { color: #fff; -webkit-text-stroke: 0.15em var(--ink); paint-order: stroke fill; text-shadow: 0.012em 0.03em var(--ink), 0.024em 0.06em var(--ink), 0.036em 0.09em var(--ink), 0.048em 0.12em var(--ink); transform: skewX(-7deg); transform-origin: 0 100%; font-weight: 900; line-height: 0.92; letter-spacing: -0.02em; }
-body.brushed.reviewing #call { color: var(--sun); }
+/* The name leans the way a stone is thrown and always brings its stone along. */
+.logo { display: flex; align-items: center; gap: 0.18em; font-weight: 900; font-style: italic; letter-spacing: -0.045em; line-height: 1; } .logo svg { height: 1em; flex: none; overflow: visible; }
 
-/* The score band: plates cut at one slant */
-#band { top: 0; left: 0; right: 0; height: 92px; --cut: 24px; display: flex; background: var(--ink); border-bottom: 5px solid var(--ink); box-shadow: 0 5px 0 var(--ring), 0 9px 0 var(--ink); font-weight: 900; }
-#band > * { clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); margin-left: calc(6px - var(--cut)); padding: 0 calc(var(--cut) + min(12px, 0.9vw)); display: flex; align-items: center; }
-#band > :first-child { clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); margin-left: 0; padding-left: min(24px, 1.8vw); }
-#band > :last-child { clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%); padding-right: min(24px, 1.8vw); }
-#band .side { flex: 1 1 0; min-width: 0; gap: 10px; color: #fff; font-size: min(40px, 3.1vw); }
-#band .team0 { background: var(--red) linear-gradient(#f9503e, var(--red) 40%, #dd2c22); } #band .team1 { background: var(--blue) linear-gradient(#2f63f2, var(--blue) 40%, #0f38b8); flex-direction: row-reverse; }
-#band output { font-size: min(88px, 6.9vw); line-height: 1; margin-left: auto; font-variant-numeric: tabular-nums; }
+/* The score bar */
+#band { top: 10px; left: 16px; right: 16px; height: 64px; display: flex; border-radius: 13px; overflow: hidden; background: var(--panel); box-shadow: var(--lift); font-weight: 850; color: #fff; white-space: nowrap; }
+#band > * { display: flex; align-items: center; }
+#band .mark { padding: 0 min(34px, 2.7vw) 0 min(16px, 1.3vw); margin-right: -18px; font-size: min(40px, 3.1vw); background: linear-gradient(#ffd672, var(--sun) 60%, #f0ae17); color: var(--ink); clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); position: relative; z-index: 1; }
+#band .side { flex: 1 1 auto; min-width: 0; gap: 12px; padding: 0 0 0 min(32px, 2.5vw); font-size: min(31px, 2.5vw); position: relative; }
+#band .team0 { background: linear-gradient(#f4625c, var(--red) 45%, #cf3a38); } #band .team1 { background: linear-gradient(#4d83f3, var(--blue) 45%, #2557c4); flex-direction: row-reverse; padding: 0 min(20px, 1.6vw) 0 0; }
+#band output { align-self: stretch; display: grid; place-items: center; min-width: 1.6em; margin-left: auto; font-size: min(52px, 4.2vw); font-weight: 900; line-height: 1; background: rgb(8 22 50 / 0.26); }
 #band .team1 output { margin: 0 auto 0 0; }
-#band .count { background: var(--sun) linear-gradient(#ffd95c, var(--sun) 40%, #f5b800); gap: min(24px, 1.9vw); font-size: min(43px, 3.35vw); white-space: nowrap; }
-#band .name { display: grid; line-height: 1; gap: 4px; justify-items: start; }
-#band .team1 .name { justify-items: end; }
-#band .last { display: flex; align-items: center; gap: 6px; background: #fff; color: var(--ink); border: 3px solid var(--ink); font-size: min(20px, 1.55vw); padding: 1px 6px 1px 4px; }
-.hammer { width: 26px; height: 26px; fill: var(--ink); }
-#band .mark { background: var(--ink); color: #fff; font-size: min(58px, 4.5vw); letter-spacing: -0.03em; }
-.mark span { display: block; transform: skewX(-7deg); }
-
+/* The side to throw has a lit foot and a pointer. */
+#band .up::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--sun); }
+#band .count { flex: none; gap: min(22px, 1.7vw); padding: 0 min(28px, 2.2vw); background: linear-gradient(#fff, #dfeaf3); color: var(--ink); font-size: min(31px, 2.42vw); }
+#band .name { display: flex; align-items: center; gap: 12px; }
+#band .team1 .name { flex-direction: row-reverse; }
+#band .last { display: flex; align-items: center; gap: 5px; background: #fff; color: var(--ink); border-radius: 6px; font-size: min(18px, 1.45vw); padding: 3px 8px 3px 5px; }
+.hammer { width: 1.25em; height: 1.25em; fill: currentColor; }
 body:is([data-phase="end"], [data-phase="over"]):not(.reviewing) #band { display: none; }
 
-#brand { left: 34px; top: 26px; font-size: 40px; }
-/* In a match the name heads a review, on the side the stone did not take, with what the stone did beside it. At other times, and once the match is over, it sits in the band. */
-body:not(.lab) { --bar: 96px; --name: clamp(44px, min(13.3vw, 21.2vh, (var(--room, 100vw) - 40px) / 4.45), 170px); }
-body:not(.lab) #brand { left: 38px; top: 124px; font-size: var(--name); }
-body:not(.lab).high #brand { top: auto; bottom: calc(var(--bar) + 0.12em); }
-body:not(.lab):not(.reviewing) #brand, body[data-phase="over"] #brand { display: none; }
-#call { left: 38px; top: 124px; max-width: 4.4em; font-size: clamp(60px, min(9vw, 14.4vh), 115px); }
-/* While a stone runs, the word stays clear of the sweepers. */
-body.lab #call { top: 92px; }
-body.reviewing:not(.lab, [data-phase="over"]) #call { left: 42px; top: calc(134px + var(--name)); max-width: none; font-size: calc(0.38 * var(--name)); }
-body.reviewing.high:not(.lab, [data-phase="over"]) #call { top: auto; bottom: calc(var(--bar) + 22px + 1.1 * var(--name)); }
-#lab { left: 34px; bottom: 26px; }
-#lab b { display: block; font-size: 62px; }
-#lab span { font-size: 30px; font-weight: 800; }
-#final { left: 32px; bottom: calc(var(--bar) + 20px); width: min(400px, 60vw); background: #fff; box-shadow: 7px 7px 0 var(--ink); }
-/* The throw being made, in one plate on top of the little sheet: what the weight is called, how hard, which way it turns. */
-#plate { left: 38px; --strip: min(44vw, 1000px); bottom: calc(10px + var(--strip) * 0.1736 + 50px); min-width: var(--strip); font-size: clamp(22px, 3vw, 40px); font-weight: 900; line-height: 1; letter-spacing: -0.01em; display: flex; background: #fff; border: 4px solid var(--ink); white-space: nowrap; }
-#plate > * { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 5px 8px; } #plate > * + * { border-left: 4px solid var(--ink); }
-#plate b { background: var(--sun); font-weight: inherit; } #plate .turn { width: 1.15em; height: 1.15em; }
-.turn { width: 44px; height: 44px; fill: currentColor; vertical-align: middle; }
-#hint { left: 50%; translate: -50% 0; top: 104px; background: var(--ink); color: #fff; padding: 8px 16px; font-size: 20px; white-space: nowrap; }
-body.lab #hint { top: 24px; }
-/* A stone is running: the tip takes the corner where the word will stand, clear of the sweepers. */
-body[data-phase="slide"] #hint { left: 34px; top: 124px; translate: none; white-space: normal; width: 300px; }
-body.lab[data-phase="slide"] #hint { top: 78px; }
+/* What just happened. In a review it also names each line on the ice. */
+#call { left: 16px; top: 92px; padding: 12px 22px 14px; border-radius: 14px; background: var(--panel); box-shadow: var(--lift); color: #fff; font-weight: 750; font-size: min(25px, 2.2vw); line-height: 1.3; }
+#call strong { display: block; font-size: clamp(40px, 6.5vw, 84px); font-weight: 900; line-height: 1.02; letter-spacing: -0.03em; white-space: nowrap; }
+body.brushed #call strong { color: var(--sun); }
+#call span { display: flex; align-items: center; gap: 12px; white-space: nowrap; margin-top: 6px; }
+#call span::before { content: ""; width: 46px; height: 9px; border-radius: 5px; background: var(--sun); flex: none; }
+#call .twin::before { border-radius: 0; background: repeating-linear-gradient(90deg, #b98af0 0 12px, transparent 12px 17px); }
+#call .out::before { background: #ff8a86; } #call .out.team1::before { background: #7fa8ff; }
+#call b { margin-left: auto; padding-left: 14px; font-weight: 850; }
+/* It keeps to the side of the ice the stone did not take. */
+body { --bar: 66px; }
+body.reviewing.high:not(.lab, [data-phase="over"]) #call { top: auto; bottom: calc(var(--bar) + 26px); }
+body.lab #call { top: 20px; }
+#call i { font-style: normal; } #call br { display: none; } #call strong:has(br) { word-spacing: 0.1em; }
+/* In a match review two words stand on each other, as tall as the ice before the hog line allows. The lines carry their names on the ice, so here only their ends are told. */
+body.reviewing:not(.lab) #call strong:has(br) { font-size: clamp(40px, 8.9vw, 124px); line-height: 0.86; padding-bottom: 0.06em; letter-spacing: -0.045em; } body.reviewing:not(.lab) #call strong br { display: inline; } body.reviewing:not(.lab) #call strong:has(br) ~ span i { display: none; }
+body.reviewing:not(.lab) #call strong:has(br) ~ span b { margin-left: 0; padding-left: 0; }
 
-#power { left: 14%; right: 14%; bottom: 236px; height: 46px; border: 4px solid var(--ink); background: #fff; }
-#power i { position: absolute; inset: 0 auto 0 0; width: calc(var(--power) * 100%); background: var(--sun); border-right: 4px solid var(--ink); }
-#power span { position: absolute; top: 7px; font-size: 18px; font-weight: 800; translate: -50% 0; }
+#lab { left: 16px; bottom: 18px; display: grid; grid-template-columns: repeat(3, max-content) 1fr; align-items: center; gap: 6px 10px; max-width: 62vw; padding: 12px 18px; border-radius: 14px; background: var(--panel); box-shadow: var(--lift); color: #fff; }
+#lab b { font-size: 36px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; margin-right: 4px; }
+#lab i { font-style: normal; font-weight: 800; font-size: 21px; padding: 3px 10px; border-radius: 6px; background: var(--board); color: var(--ink); } #lab .done { background: var(--deep); color: #fff; }
+#lab span { grid-column: 1 / -1; font-size: 21px; font-weight: 700; }
+#lab .shelves { grid-column: 1 / -1; display: flex; gap: 14px; margin: 2px 0; } #lab .shelves div { flex: 1; } #lab h3 { font-size: 21px; font-weight: 900; line-height: 1.35; } #lab .here h3 { color: var(--sun); }
+#lab ol { display: grid; grid-template-columns: repeat(4, minmax(34px, 1fr)); gap: 5px; margin: 0; padding: 0; list-style: none; } #lab li { display: grid; place-items: center; height: 38px; border-radius: 7px; background: rgb(255 255 255 / 0.16); font-size: 22px; font-weight: 850; } #lab li.here { outline: 3px solid var(--sun); } #lab li.done { background: var(--sun); color: var(--ink); }
+/* While a drill is thrown the little sheet lies along the bottom, so the goal goes to the top and the tips below it. */
+body.lab:is([data-phase="aim"], [data-phase="slide"]) #lab { top: 16px; bottom: auto; }
+body.lab:is([data-phase="aim"], [data-phase="slide"]) :is(#hint, #call) { left: 16px; top: 116px; translate: none; }
+body.lab[data-phase="slide"] #lab span { display: none; } body.lab[data-phase="slide"] :is(#hint, #call) { top: 84px; }
+#final { left: 16px; bottom: calc(var(--bar) + 26px); width: min(400px, 60vw); padding: 8px; background: var(--board); border-radius: 13px; box-shadow: var(--lift); }
+
+/* The throw being made, in one plate on top of the little sheet: what the weight is called, how hard, which way it turns. */
+#plate { left: 16px; --strip: min(41vw, 1000px); bottom: calc(var(--strip) * 0.1736 + 72px); min-width: var(--strip); font-size: clamp(20px, 2.35vw, 32px); font-weight: 850; line-height: 1; display: flex; background: var(--board); border-radius: 12px; box-shadow: var(--lift); overflow: hidden; white-space: nowrap; }
+#plate > * { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 12px; } #plate > * + * { border-left: 1px solid #b4c7d8; }
+#plate b { background: var(--deep); color: #fff; font-weight: inherit; } #plate .turn { width: 1.2em; height: 1.2em; }
+.turn { width: 44px; height: 44px; fill: currentColor; vertical-align: middle; }
+#hint { left: 50%; translate: -50% 0; top: 88px; background: var(--panel); box-shadow: var(--lift); border-radius: 10px; color: #fff; padding: 8px 16px; white-space: nowrap; }
+/* A stone is running: the tip takes the corner where the word will stand, clear of the sweepers. */
+body[data-phase="slide"] #hint { left: 16px; top: 92px; translate: none; white-space: normal; width: 290px; }
+
+#power { left: 14%; right: 14%; bottom: calc(min(72vw, 1000px) * 0.1736 + 72px); height: 36px; border-radius: 10px; background: var(--board); box-shadow: var(--lift); overflow: hidden; }
+#power i { position: absolute; inset: 0 auto 0 0; width: calc(var(--power) * 100%); background: linear-gradient(#ffd672, var(--sun)); border-right: 3px solid var(--ink); }
+#power span { position: absolute; top: 5px; font-size: 18px; font-weight: 800; translate: -50% 0; }
 #power .guard { left: 13%; } #power .draw { left: 27%; } #power .hit { left: 62%; }
-#power output { position: absolute; right: 12px; top: 1px; font-size: 28px; font-weight: 900; }
-#tools { right: 24px; bottom: 26px; display: flex; gap: 10px; align-items: center; }
-body[data-phase="aim"] #tools { bottom: 292px; }
-/* The bar under a match review, cut at the slant of the score band. */
-#facts { left: 0; right: 0; bottom: 0; height: var(--bar); --cut: 20px; display: flex; background: var(--ink); color: #fff; border-top: 5px solid var(--ink); font-size: min(40px, 3.1vw); font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; }
+#power output { position: absolute; right: 12px; top: 0; line-height: 36px; font-size: 24px; font-weight: 900; }
+#tools { right: 16px; bottom: 18px; display: flex; gap: 10px; align-items: center; }
+body[data-phase="aim"] #tools { bottom: calc(min(72vw, 1000px) * 0.1736 + 120px); }
+body.lab[data-phase="aim"] #tools { bottom: calc(min(72vw, 1000px) * 0.1736 + 72px); }
+/* The bar under a match review */
+#facts { left: 16px; right: 16px; bottom: 12px; height: calc(var(--bar) - 12px); display: flex; align-items: center; border-radius: 13px; overflow: hidden; background: var(--panel); box-shadow: var(--lift); color: #fff; font-size: min(27px, 2.2vw); font-weight: 800; white-space: nowrap; }
+#facts p { display: flex; align-items: baseline; gap: 0.3em; padding: 0 min(24px, 1.9vw); } #facts p + p:not(.lab) { border-left: 1px solid rgb(255 255 255 / 0.3); }
+#facts .lab { flex: 1; align-self: stretch; align-items: center; justify-content: center; background: linear-gradient(#1f7a8f, var(--deep)); } #facts b { font-size: 1.45em; line-height: 1; font-weight: 900; }
+#facts button { position: fixed; right: 16px; top: 86px; }
 /* A page opened straight at a moment is all ice until someone moves, touches or presses a key. */
 html:not(.used) #facts button { opacity: 0; }
-#facts p { display: flex; align-items: center; gap: 0.28em; padding: 0 calc(var(--cut) + 1vw); } #facts p:first-child { padding-left: 38px; }
-#facts .lab { flex: 1; background: var(--ring); color: var(--ink); clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%); font-size: 1.55em; } #facts b { font-size: 1.55em; line-height: 0.8; font-weight: inherit; }
-#facts:has(p:nth-of-type(3)) { font-size: min(32px, 2.5vw); }
-#facts button { position: fixed; right: 22px; top: 116px; font-size: 18px; box-shadow: none; }
 .handles { display: flex; gap: 6px; } .handles .turn { width: 26px; height: 26px; margin-right: 6px; }
 
 /* The count at the end of an end */
-#card { top: 0; right: 0; bottom: 0; width: 35.5%; min-width: 390px; background: #fff; border-left: 6px solid var(--ink); padding: 22px 26px min(22px, 2vh); display: flex; flex-direction: column; gap: min(14px, 1.6vh); }
-#card .mark { background: var(--ink); color: #fff; font-size: min(40px, 5vh, 3vw); font-weight: 900; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; padding: 1.7vh 26px 1.9vh; margin: -22px -26px 0; }
-#card .which { font-size: min(58px, 6.6vh); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
-#card .points { font-size: min(72px, 9vh); font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: #fff; background: var(--ink); padding: 10px 16px; margin: 0 -26px; }
-#card .points b { font-size: min(176px, 22vh); line-height: 0.86; }
-#card .points[class*="team"] { background: var(--team); }
-#card .points { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 0 100%); padding-bottom: 20px; }
-#card .score { display: flex; align-items: center; gap: 14px; font-size: min(124px, 15vh); font-weight: 900; line-height: 0.84; }
-#card .score b { color: var(--team); } #card .score i { font-style: normal; font-size: 0.55em; }
-table { border-collapse: collapse; width: 100%; font-size: 32px; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; }
-th, td { border: 3px solid var(--ink); height: min(58px, 7.2vh); padding: 0 6px; }
-#card .team0, #final .team0 { --team: var(--red); } #card .team1, #final .team1 { --team: var(--blue); }
-#final :is(th, td) { height: min(48px, 6vh); font-size: 30px; }
+#card { top: 16px; right: 16px; bottom: 16px; width: 37%; min-width: 390px; background: var(--board); border-radius: 18px; overflow: hidden; box-shadow: var(--lift); padding: 0 24px min(20px, 2.4vh); display: flex; flex-direction: column; gap: min(15px, 1.8vh); }
+#card .mark { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: var(--panel); color: #fff; font-size: min(19px, 1.5vw); font-weight: 800; white-space: nowrap; padding: 1.5vh 24px; margin: 0 -24px; } #card .mark b { font-size: min(38px, 3vw); color: var(--sun); } #card .mark svg ellipse { fill: #b9c9d8; }
+#card .which { font-size: min(44px, 5.4vh); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+#card .points { display: flex; align-items: center; justify-content: space-between; font-size: min(76px, 9.5vh, 5.9vw); font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: #fff; background: var(--ink); padding: 0.1em 0.32em; border-radius: 13px; }
+#card .points b { font-size: min(168px, 21vh, 13vw); line-height: 0.95; }
+#card .points.team0 { background: linear-gradient(#f4625c, var(--red) 45%, #cf3a38); } #card .points.team1 { background: linear-gradient(#4d83f3, var(--blue) 45%, #2557c4); }
+#card .win { display: grid; justify-items: center; margin: calc(-1 * min(15px, 1.8vh)) -24px 0; padding: 0.06em 0 0.1em; font-size: min(142px, 17vh, 10.6vw); font-weight: 900; line-height: 0.86; letter-spacing: -0.045em; color: #fff; text-shadow: 0 4px 0 rgb(8 22 50 / 0.3); }
+#card .win.team0 { background: linear-gradient(#ff6a5e, var(--red) 45%, #bf2b2c); } #card .win.team1 { background: linear-gradient(#5b8ffc, var(--blue) 45%, #1b48ae); }
+#card .score { display: flex; align-items: center; justify-content: center; gap: 22px; font-size: min(104px, 13vh); font-weight: 900; line-height: 0.9; }
+#card .score b { color: var(--team); } #card .score i { font-style: normal; font-size: 0.5em; }
+table { border-collapse: separate; border-spacing: 3px; width: 100%; font-size: 27px; font-weight: 850; text-align: center; }
+th, td { border-radius: 7px; background: #fff; height: min(48px, 6vh); padding: 0 6px; } tr:first-child th { background: none; color: #46607a; font-size: 0.8em; height: min(34px, 4.4vh); }
+#card .team0, #final .team0 { --team: #d63c3a; } #card .team1, #final .team1 { --team: var(--blue); }
+#final :is(th, td) { height: min(44px, 5.6vh); } #final tr:first-child th { height: min(32px, 4vh); }
 tr[class] th { background: var(--team); color: #fff; } td.now { background: var(--sun); } td.total { background: var(--ink); color: #fff; }
-#card .next { font-size: min(32px, 3.9vh); font-weight: 800; display: flex; align-items: center; gap: 10px; }
-#card .acts { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; } #card .acts button { padding: 4px 14px; font-size: min(28px, 3.5vh); }
+/* The result of a match has fewer lines than that of an end, so they stand larger. */
+#card:has(.win) :is(th, td) { height: min(56px, 6.9vh); } #card:has(.win) tr:first-child th { height: min(34px, 4.4vh); } #card:has(.win) .next { justify-content: center; font-size: min(36px, 4.5vh, 2.8vw); font-weight: 900; letter-spacing: -0.02em; background: var(--ink); color: var(--sun); border-radius: 10px; padding: 0.28em 0.5em; }
+#card .next { font-size: min(27px, 3.4vh); font-weight: 850; display: flex; align-items: center; gap: 10px; }
+#card .acts { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; } #card .acts button { font-size: min(22px, 2.8vh); }
 
 /* The front page */
-#menu { position: fixed; inset: 0; overflow: auto; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-#menu section { padding: 44px clamp(24px, 4vw, 64px); }
-#menu h1 { font-size: clamp(64px, 9vw, 132px); line-height: 0.9; font-weight: 900; letter-spacing: -0.055em; }
-#menu .front > p { font-size: 26px; margin: 20px 0 26px; max-width: 22em; }
-.set { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; } .set h2 { font-size: 20px; width: 7.2em; }
-#menu .main { font-size: 28px; padding: 12px 26px; margin: 12px 0 22px; }
-details { max-width: 38em; } summary { cursor: pointer; font-weight: 800; min-height: 44px; width: fit-content; background: var(--ice); padding-right: 10px; } details p { font-size: 18px; font-weight: 500; background: var(--ice); padding: 6px 10px; }
-.drills { background: var(--ring); border-left: 6px solid var(--ink); }
-.drills h2 { font-size: 44px; font-weight: 900; line-height: 1; letter-spacing: -0.03em; } .drills h2 span { display: block; font-size: 20px; letter-spacing: 0; margin-top: 8px; }
-.drills h3 { font-size: 28px; font-weight: 900; margin-top: 22px; } .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; }
-.grid button { font-size: 30px; min-height: 76px; line-height: 1; } .grid span { display: block; font-size: 15px; margin-top: 4px; } .grid .done { background: var(--sun); }
+#menu { position: fixed; inset: 0; overflow: auto; display: grid; grid-template-columns: minmax(410px, 34%) minmax(0, 1fr); gap: 20px; padding: 20px; align-items: start; }
+#menu section { border-radius: 18px; padding: 24px 28px; box-shadow: var(--lift); }
+.front { background: var(--board); }
+#menu h1 { font-size: clamp(44px, 4.9vw, 68px); line-height: 1; font-weight: 900; letter-spacing: -0.04em; }
+#menu .front > p { font-size: 21px; margin: 10px 0 20px; max-width: 26em; }
+.set { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; } .set h2 { font-size: 18px; width: 100%; margin-bottom: -5px; }
+#menu .main { font-size: 24px; padding: 10px 26px; margin: 10px 0 14px; }
+details { max-width: 38em; } summary { cursor: pointer; font-weight: 800; min-height: 44px; width: fit-content; display: flex; align-items: center; } summary::before { content: "+"; width: 1.1em; font-weight: 900; } details[open] summary::before { content: "\2212"; } details p { font-size: 17px; font-weight: 500; }
+/* The pair works in the open space over the drills. */
+.drills { align-self: end; background: var(--panel); color: #fff; display: grid; grid-auto-flow: dense; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 22px; }
+.drills h2 { grid-column: 1 / -1; font-size: 32px; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; } .drills h2 span { display: inline-block; font-size: 19px; letter-spacing: 0; margin-left: 8px; padding: 3px 10px; border-radius: 6px; background: var(--deep); vertical-align: middle; }
+.drills :is(h3, p) { grid-column: 1; } .drills h3 { font-size: 22px; font-weight: 900; margin-top: 12px; line-height: 1.2; } .drills p { font-size: 16px; line-height: 1.25; } .grid { grid-column: 2; grid-row: span 2; align-self: center; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+.grid button { font-size: 24px; min-height: 54px; line-height: 1; } .grid span { display: block; font-size: 14px; margin-top: 3px; } .grid .done { background: var(--sun); }
 
 #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* No room for the name beside both chips: the first plate starts at the edge. */
-@media (max-width: 1120px) {
-  #band .mark { display: none; } #band .team0 { clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); margin-left: 0; padding-left: 14px; }
-}
 @media (max-width: 1000px) {
-  #menu { grid-template-columns: minmax(0, 1fr); background: var(--ice); } .drills { border-left: 0; border-top: 6px solid var(--ink); }
-  #band { height: 64px; --cut: 12px; } #band .side { font-size: 22px; gap: 8px; padding: 0 10px; } #band output { font-size: 48px; } #band .count { font-size: 20px; gap: 10px; padding: 0 10px; flex-wrap: wrap; align-content: center; justify-content: center; } #band .last { font-size: 13px; padding: 0 2px; gap: 2px; border-width: 2px; } .hammer { width: 15px; height: 15px; }
-  body:not(.lab) #call { top: 84px; } #hint { white-space: normal; width: 92vw; top: 70px; font-size: 17px; }
-  #facts { --bar: 64px; background: none; border: 0; justify-content: flex-end; } #facts p { display: none; } #facts button { position: static; align-self: center; margin-right: 22px; }
-  #card { width: 100%; min-width: 0; top: auto; border-left: 0; border-top: 6px solid var(--ink); padding: 12px; gap: 8px; } #card .points { font-size: 40px; margin: 0 -12px; } #card .points b { font-size: 56px; } #card .score { font-size: 70px; } #card .which { font-size: 34px; }
-  #power { left: 4%; right: 4%; bottom: 170px; } #power span { font-size: 13px; top: 10px; } #tools, body[data-phase="aim"] #tools { right: 12px; bottom: 226px; flex-wrap: wrap; justify-content: flex-end; }
-  #card .mark { font-size: 24px; margin: -12px -12px 0; padding: 6px 12px; } #lab b { font-size: 40px; } #lab span { font-size: 19px; }
+  #menu { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; } .drills { align-self: start; }
+  #band { top: 8px; left: 8px; right: 8px; height: 56px; } #band .mark { display: none; } #band .side { font-size: 20px; gap: 6px; padding-left: 10px; } #band .team1 { padding: 0 10px 0 0; } #band output { font-size: 36px; } #band .count { font-size: 18px; padding: 0 10px; gap: 10px; } #band .last { font-size: 13px; padding: 2px 4px; } #band .name { gap: 6px; }
+  #call { left: 8px; top: 72px; padding: 8px 14px; font-size: 17px; } #hint { white-space: normal; width: 92vw; top: 72px; font-size: 17px; } body[data-phase="slide"] #hint { left: 8px; top: 72px; }
+  #facts { left: 8px; right: 8px; bottom: 8px; } #facts button { right: 8px; top: 72px; }
+  #final { left: 8px; width: 270px; padding: 4px; } #final table { font-size: 19px; border-spacing: 2px; } #final :is(th, td) { height: 28px; padding: 0 4px; } #final tr:first-child th { height: 22px; }
+  body.reviewing.high:not(.lab, [data-phase="over"]) #call { bottom: 78px; }
+  #card { top: 8px; right: 8px; bottom: 8px; width: 41%; min-width: 0; padding: 0 12px 10px; gap: 6px; } #card .mark { font-size: 14px; margin: 0 -12px; padding: 8px 12px; } #card .mark b { font-size: 20px; } #card .win { margin: -6px -12px 0; } #card table { font-size: 20px; } #card .next { font-size: 18px; } #card .acts button { font-size: 16px; }
+  #power span { font-size: 14px; top: 8px; } #tools { right: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  #lab { left: 8px; bottom: 76px; padding: 8px 14px; } body.lab:is([data-phase="aim"], [data-phase="slide"]) #lab { top: 8px; } #lab b { font-size: 26px; } #lab i, #lab span { font-size: 17px; }
 }
 @media (max-width: 1000px) and (orientation: portrait) {
-  #plate { --strip: 92vw; left: 4vw; font-size: min(5.4vw, 40px); } #plate > * { padding: 8px 6px; gap: 6px; }
+  #facts { left: auto; background: none; box-shadow: none; overflow: visible; } #facts p { display: none; } #facts button { position: static; }
+  #final { width: calc(100vw - 16px); padding: 8px; } #final table { font-size: 27px; border-spacing: 3px; } #final :is(th, td) { height: 44px; } #final tr:first-child th { height: 32px; }
+  #card { left: 8px; top: auto; width: auto; padding-bottom: 12px; gap: 8px; } #card .win { display: flex; justify-content: center; gap: 0.22em; font-size: 14vw; padding: 0.12em 0 0.16em; } #card .mark { font-size: 18px; } #card .mark b { font-size: 24px; } #card .points { font-size: 36px; } #card .points b { font-size: 56px; } #card .score { font-size: 60px; } #card .which { font-size: 30px; } #card table, #card .next { font-size: 27px; } #card .acts button { font-size: 22px; }
+  body[data-phase="aim"] #tools { bottom: calc(92vw * 0.1736 + 118px); } body.lab[data-phase="aim"] #tools { bottom: calc(92vw * 0.1736 + 72px); } #power { left: 4%; right: 4%; bottom: calc(92vw * 0.1736 + 72px); }
+  #lab { display: flex; flex-wrap: wrap; max-width: calc(100vw - 16px); } #lab :is(span, .shelves) { flex-basis: 100%; } #lab .shelves { gap: 8px; } #lab ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; } #lab li { font-size: 17px; height: 32px; }
+  body.lab:is([data-phase="aim"], [data-phase="slide"]) :is(#hint, #call) { left: 8px; top: 160px; }
+  #plate { --strip: 92vw; left: 4vw; font-size: min(5vw, 32px); } #plate > * { padding: 8px 6px; gap: 6px; }
 }
 @media (max-width: 600px) {
-  .set h2 { width: 100%; margin-bottom: -4px; }
-  #band .count { flex-direction: column; justify-content: center; gap: 0; font-size: min(17px, 4.1vw); line-height: 1.3; padding: 0 var(--cut); } #band output { font-size: min(48px, 11vw); }
-  #band .side { font-size: 19px; gap: 3px; }
+  /* Small letters need more contrast than the lit team colours give. */
+  #band .team0 { background: #d63c3a; } #band .team1 { background: var(--blue); }
+  .drills { display: block; } .grid { margin-top: 6px; } #menu section { padding: 18px; }
+  #band .count { flex-direction: column; justify-content: center; gap: 0; font-size: min(15px, 3.9vw); line-height: 1.25; } #band output { font-size: min(34px, 9vw); min-width: 1.3em; }
+  #band .side { font-size: 16px; gap: 4px; padding-left: 7px; } #band .team1 { padding: 0 7px 0 0; } #band .name { flex-direction: column; align-items: flex-start; gap: 1px; } #band .team1 .name { flex-direction: column; align-items: flex-end; } #band .last { font-size: 10px; padding: 1px 3px; }
+}
+/* A phone on its side: the card keeps its buttons and the lab keeps off the house. */
+@media (max-height: 480px) {
+  #card .win { display: flex; justify-content: center; gap: 0.22em; font-size: min(14vh, 6.2vw); padding: 0.1em 0 0.14em; } #card .points { font-size: 9vh; } #card .points b { font-size: 13vh; } #card .score { font-size: 11vh; } #card .acts { flex-wrap: nowrap; gap: 6px; } #card .acts button { padding-inline: 12px; } #lab .shelves { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { button:active { translate: none; } }

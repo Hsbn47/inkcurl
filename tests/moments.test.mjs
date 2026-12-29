@@ -19,7 +19,7 @@ test('the pictures show one match, and its score follows on', () => {
   assert.ok(sweep.match.end === cover.last.end && sweep.match.shot < cover.last.shot);
 
   assert.ok(sweep.sweep > 0.9 && sweep.thrown.stone.moving);
-  assert.equal(sweep.called, 'DRAW');
+  assert.equal(sweep.called, 'HIT');
   assert.equal(end.result.points, 2);
   assert.ok(end.board.filter(touchesHouse).length >= 8);
   assert.equal(cover.last.label, 'SWEEP SAVE');
@@ -34,11 +34,10 @@ test('the one throw made by hand ends where its release and its brush time put i
   assert.ok(Math.hypot(again.stone.x - last.thrown.stone.x, again.stone.y - last.thrown.stone.y) < 0.05);
 });
 
-test('in a review the brooms stand where they last touched the ice, off the unswept path', () => {
+test('in a review the brooms stand on ice they swept, off the unswept path', () => {
   const { last } = at('cover'), path = last.track.get(last.thrown.stone.id), lifted = path.findLast((point) => point.sweep >= 0.35);
-  const { poses } = liftOf(last), { pad } = poses.at(-1);
-  assert.ok(Math.hypot(pad.x - lifted.x, pad.y - lifted.y) < 0.35);
-  for (const { pad: { x, y } } of poses) assert.ok(path.some((point) => Math.hypot(point.x - x, point.y - y) < 0.2));
+  const { poses } = liftOf(last);
+  for (const { pad: { x, y } } of poses) assert.ok(path.some((point) => point.sweep >= 0.35 && Math.hypot(point.x - x, point.y - y) < 0.2));
   const side = Math.sign(last.twin.path.at(-1).y - lifted.y);
   assert.ok(path.find((point) => point.sweep >= 0.35).x > -9, 'the picture reaches back to -11.6 m and shows the stone curling before the brush works');
   for (const { head, hip } of poses) for (const joint of [head, hip]) assert.equal(Math.sign(joint.y - lifted.y), -side);

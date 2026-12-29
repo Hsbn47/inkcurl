@@ -1,6 +1,7 @@
 // The front page: set up a match, or pick a lab drill.
 import { DRILLS } from '../lab/drills.js';
 import { FAMILIES } from '../lab/drill-goals.js';
+import { LOGO } from './scoreboard.js';
 
 const choice = (name, value, text, chosen) => `<button type="button" data-set="${name}" data-value="${value}" aria-pressed="${chosen}">${text}</button>`;
 
@@ -21,7 +22,7 @@ export class Menu {
   show(solved) {
     this.solved = solved;
     const { ends, hammer, rival } = this.setup;
-    this.node.innerHTML = `<section class="front"><h1>INKCURL</h1>
+    this.node.innerHTML = `<section class="front"><h1 class="logo">${LOGO}</h1>
       <p>Sweep a stone past the guard, then see on the same ice where it would have hit if you had left it alone.</p>
       <div class="set"><h2>Players</h2>${choice('rival', 'human', '2P local', rival === 'human')}${choice('rival', 'captain', 'vs CPU', rival === 'captain')}</div>
       <div class="set"><h2>Match</h2>${choice('ends', 4, 'Quick, 4 ends', ends === 4)}${choice('ends', 8, 'Full, 8 ends', ends === 8)}</div>

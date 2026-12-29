@@ -1,93 +1,85 @@
-// The ice and all that is painted in it: two houses, the lines, a halftone edge, and the frost that lies over the paint.
+// The ice and all that is painted under it: two houses and the lines, then the pebble, the lamps it mirrors, and frost along the boards.
 import { BACK_X, HALF_WIDTH, HOG_X, RINGS, TEE_TO_TEE } from '../physics/sheet-measures.js';
-import { INK, disc } from './ink.js';
+import { INK, TYPE, disc } from './ink.js';
 import { frost } from './ice-texture.js';
-import { RISE } from './oblique-view.js';
+import { stamp } from './oblique-view.js';
 
-const LEFT = -TEE_TO_TEE - 3.6, RIGHT = BACK_X + 1.9;
+const LEFT = -TEE_TO_TEE - 3.6;
+export const RIGHT = BACK_X + 1.9;
 /** Each ring from its lit corner to its far one. */
-const RING_INKS = [['#1fd3dc', '#009fb2'], ['#ffffff', '#e2eef7'], ['#0a7f8b', '#004d59'], ['#ffffff', '#e2eef7']];
-/** The foam boards along the sheet, in metres. */
-const BOARD = { high: 0.24, thick: 0.2 };
+const RING_INKS = [['#35cde4', '#0a9dbf'], ['#ffffff', '#dfeef7'], ['#2a7fa6', '#0d4a78'], ['#ffffff', '#e6f2f9']];
+/** From one strip lamp in the roof to the next, in metres. */
+const LAMPS = 3.4;
 
 function paintHouse(ctx, x) {
   RINGS.forEach((radius, i) => {
-    const fill = ctx.createLinearGradient(x - radius * 0.8, -radius * 0.65, x + radius * 0.8, radius * 0.65);
+    const fill = ctx.createLinearGradient(x - radius * 0.8, -radius * 0.7, x + radius * 0.8, radius * 0.7);
     RING_INKS[i].forEach((color, at) => fill.addColorStop(at, color));
-    disc(ctx, x, 0, radius, fill, INK.line, 0.026);
-    // A lit lip inside each line sets the ring down into the ice.
-    ctx.strokeStyle = 'rgb(255 255 255 / 0.5)'; ctx.lineWidth = 0.02;
-    ctx.beginPath(); ctx.arc(x, 0, radius - 0.026, Math.PI * 0.06, Math.PI * 0.82); ctx.stroke();
-    ctx.strokeStyle = 'rgb(3 40 70 / 0.2)'; ctx.lineWidth = 0.034;
-    ctx.beginPath(); ctx.arc(x, 0, radius - 0.03, Math.PI * 1.02, Math.PI * 1.86); ctx.stroke();
+    disc(ctx, x, 0, radius, fill, 'rgb(20 44 71 / 0.4)', 0.016);
   });
 }
 
 function paintLines(ctx) {
-  ctx.strokeStyle = INK.line;
-  const line = (x1, y1, x2, y2, width) => { ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
-  line(LEFT, 0, RIGHT, 0, 0.018);
+  const line = (x1, y1, x2, y2, width, color) => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+  const thin = 'rgb(20 44 71 / 0.55)';
+  line(LEFT, 0, RIGHT, 0, 0.018, thin);
   for (const [tee, side] of [[0, 1], [-TEE_TO_TEE, -1]]) {
-    line(tee, -HALF_WIDTH, tee, HALF_WIDTH, 0.018);
-    line(tee + side * BACK_X, -HALF_WIDTH, tee + side * BACK_X, HALF_WIDTH, 0.03);
-    line(tee + side * HOG_X, -HALF_WIDTH, tee + side * HOG_X, HALF_WIDTH, 0.1);
+    line(tee, -HALF_WIDTH, tee, HALF_WIDTH, 0.018, thin);
+    line(tee + side * BACK_X, -HALF_WIDTH, tee + side * BACK_X, HALF_WIDTH, 0.03, thin);
+    line(tee + side * HOG_X, -HALF_WIDTH, tee + side * HOG_X, HALF_WIDTH, 0.1, 'rgb(20 44 71 / 0.62)');
+    // The hack the throwers push off from, at the end of the centre line.
+    ctx.fillStyle = INK.line; for (const y of [-0.21, 0.07]) { ctx.beginPath(); ctx.roundRect(tee + side * 3.64 - 0.09, y, 0.18, 0.14, 0.03); ctx.fill(); }
   }
 }
 
-/** Dots that shrink away from each side board. */
-function paintHalftone(ctx, from, to) {
-  ctx.fillStyle = INK.ring;
-  const gap = 0.13;
-  ctx.beginPath();
-  for (let row = 0; row < 4; row++) for (let i = Math.floor(from / gap); i <= to / gap; i++) {
-    const radius = 0.052 - row * 0.012, x = (i + (row % 2) / 2) * gap;
-    for (const side of [-1, 1]) {
-      const y = side * (HALF_WIDTH - 0.05 - row * gap * 0.82) - (side > 0 ? BOARD.high * RISE : 0);
-      ctx.moveTo(x + radius, y); ctx.arc(x, y, radius, 0, Math.PI * 2);
-    }
-  }
-  ctx.fill();
+/** The name under the ice, round `x`, `y` and `wide` metres long. */
+export function paintName(ctx, x, y, wide) {
+  ctx.save(); ctx.translate(x, y); ctx.transform(1, 0, -0.16, 1, 0, 0); ctx.scale(0.01, 0.01);
+  ctx.font = `900 100px ${TYPE}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const size = wide * 100 / ctx.measureText('INKCURL').width; ctx.scale(size, size);
+  ctx.fillStyle = 'rgb(38 112 168 / 0.5)'; ctx.fillText('INKCURL', 0, 0); ctx.restore();
 }
 
-/** The walkway beyond a board, striped at the slant of the score band. */
-function paintWalkway(ctx, x, wide, y, tall) {
-  ctx.save(); ctx.beginPath(); ctx.rect(x, y, wide, tall); ctx.clip();
-  ctx.fillStyle = INK.sun; ctx.fillRect(x, y, wide, tall); ctx.fillStyle = '#f9bd17'; ctx.beginPath();
-  const lean = tall * 0.26;
-  for (let at = Math.floor((x - lean) / 1.1) * 1.1; at < x + wide + lean; at += 1.1) { ctx.moveTo(at + lean, y); ctx.lineTo(at + lean + 0.5, y); ctx.lineTo(at + 0.5, y + tall); ctx.lineTo(at, y + tall); ctx.closePath(); }
-  ctx.fill(); ctx.restore();
-}
-
-/** Two foam boards with a lit top and a dark side. The near one hides a little ice, as a board would. */
-export function paintBoards(ctx, from, to) {
-  const lean = BOARD.high * RISE, x = from - 1, wide = to - from + 2, far = -HALF_WIDTH - lean, near = HALF_WIDTH - lean;
-  const slab = (color, y, tall) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, tall); };
-  slab('rgb(9 48 92 / 0.2)', -HALF_WIDTH, 0.16);
-  paintWalkway(ctx, x, wide, far - 14, 14); paintWalkway(ctx, x, wide, near + BOARD.thick, 14);
-  for (const top of [far - BOARD.thick, near]) {
-    slab('#fff0b8', top, BOARD.thick); slab('#0f3a78', top + BOARD.thick, lean); slab(INK.ring, top + BOARD.thick + lean * 0.36, lean * 0.26);
-    for (const y of [top, top + BOARD.thick, top + BOARD.thick + lean]) slab(INK.line, y - 0.014, 0.028);
+/** The roof lamps as the wet ice mirrors them: long, soft and pale, over the paint. */
+function paintMirror(ctx, from, to) {
+  for (let i = Math.floor(from / LAMPS); i <= Math.ceil(to / LAMPS); i++) {
+    const x = (i + 0.35) * LAMPS;
+    ctx.save(); ctx.translate(x, -0.3); ctx.transform(1, 0, -0.16, 1, 0, 0); ctx.scale(0.62, HALF_WIDTH * 1.08);
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    for (const [at, white] of [[0, 0.5], [0.35, 0.34], [0.7, 0.1], [1, 0]]) glow.addColorStop(at, `rgb(255 255 255 / ${white})`);
+    ctx.fillStyle = glow; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
   }
-  slab('rgb(150 92 0 / 0.3)', near + BOARD.thick + lean, 0.12);
 }
 
 /** Paint the part of the sheet between `from` and `to`, in metres. */
 export function paintIce(ctx, from, to) {
-  const start = Math.max(from, LEFT);
-  ctx.fillStyle = INK.line; ctx.fillRect(from - 1, -HALF_WIDTH, to - from + 2, HALF_WIDTH * 2);
-  ctx.fillStyle = INK.ice; ctx.fillRect(start - 1, -HALF_WIDTH, to - start + 2, HALF_WIDTH * 2);
+  const start = Math.max(from, LEFT) - 1, wide = to - start + 1, sheet = (fill) => { ctx.fillStyle = fill; ctx.fillRect(start, -HALF_WIDTH, wide, HALF_WIDTH * 2); };
+  ctx.fillStyle = INK.back; ctx.fillRect(from - 1, -HALF_WIDTH, to - from + 2, HALF_WIDTH * 2);
+  sheet(INK.ice);
   for (const tee of [0, -TEE_TO_TEE]) if (tee + 2 > from && tee - 2 < to) paintHouse(ctx, tee);
-  paintLines(ctx);
-  ctx.fillStyle = frost(ctx); ctx.fillRect(start - 1, -HALF_WIDTH, to - start + 2, HALF_WIDTH * 2);
-  paintHalftone(ctx, start, to);
+  paintName(ctx, 4.1 - TEE_TO_TEE, 1.22, 3.7); paintLines(ctx);
+  // The paint lies under a skin of ice, so everything over it is a little paler and bluer.
+  sheet('rgb(214 236 247 / 0.08)');
+  paintMirror(ctx, from, to);
+  sheet(frost(ctx));
+  const edge = ctx.createLinearGradient(0, -HALF_WIDTH, 0, HALF_WIDTH);
+  for (const [at, color] of [[0, 'rgb(70 122 160 / 0.62)'], [0.03, 'rgb(96 152 188 / 0.4)'], [0.1, 'rgb(150 196 220 / 0.2)'], [0.24, 'rgb(179 212 229 / 0)'], [0.72, 'rgb(179 212 229 / 0)'], [1, 'rgb(120 172 204 / 0.42)']]) edge.addColorStop(at, color);
+  sheet(edge);
 }
 
-/** The lamp over the top left and the dusk at the far corner, in screen pixels. */
+const whole = stamp({ left: LEFT - 1, top: -HALF_WIDTH, wide: RIGHT - LEFT + 2, tall: HALF_WIDTH * 2 }, (pen) => paintIce(pen, LEFT - 1, RIGHT + 1));
+/** The same ice while the camera moves: one finished picture of the whole sheet, unless the screen is so dense that it would grow too large. */
+export function paintMovingIce(ctx, from, to) {
+  if (ctx.getTransform().a > 256 || from < LEFT - 1 || to > RIGHT + 1) paintIce(ctx, from, to); else whole(ctx);
+}
+
+let light = null;
+/** The key lamp over the top left and the dusk at the far corner, in screen pixels. Painted once for each window size. */
 export function paintLight(ctx, width, height) {
-  const glow = ctx.createRadialGradient(width * 0.2, height * 0.12, 0, width * 0.2, height * 0.12, width * 0.72);
-  glow.addColorStop(0, 'rgb(255 255 255 / 0.26)'); glow.addColorStop(1, 'rgb(255 255 255 / 0)');
-  ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height);
-  const dusk = ctx.createRadialGradient(width * 0.3, height * 0.25, width * 0.4, width * 0.3, height * 0.25, width);
-  dusk.addColorStop(0, 'rgb(12 74 130 / 0)'); dusk.addColorStop(1, 'rgb(12 74 130 / 0.26)');
-  ctx.fillStyle = dusk; ctx.fillRect(0, 0, width, height);
+  if (light?.width !== width || light.height !== height) {
+    light = document.createElement('canvas'); light.width = width; light.height = height;
+    const pen = light.getContext('2d'), wash = (x, y, from, to, stops) => { const fill = pen.createRadialGradient(width * x, height * y, width * from, width * x, height * y, width * to); stops.forEach((color, at) => fill.addColorStop(at, color)); pen.fillStyle = fill; pen.fillRect(0, 0, width, height); };
+    wash(0.24, 0.2, 0, 0.7, ['rgb(255 255 255 / 0.24)', 'rgb(255 255 255 / 0)']);
+    wash(0.36, 0.36, 0.42, 0.98, ['rgb(20 62 104 / 0)', 'rgb(20 62 104 / 0.3)']);
+  }
+  ctx.drawImage(light, 0, 0, width, height);
 }
