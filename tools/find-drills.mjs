@@ -1,11 +1,11 @@
-// Finds lab drills and writes the proven ones to game/src/lab/drills.js: node tools/find-drills.mjs [seed]
+// Finds lab drills and writes the proven ones to game/lab/drills.js: node tools/find-drills.mjs [seed]
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { brushThrough } from '../game/src/physics/brush.js';
-import { releaseThrough, releaseToStop } from '../game/src/physics/aim.js';
-import { HALF_WIDTH, STONE_RADIUS, distanceToButton, isGuard } from '../game/src/physics/sheet.js';
-import { Throw } from '../game/src/physics/throw.js';
-import { faultsOf } from '../game/src/lab/proof.js';
+import { brushThrough } from '../game/physics/sweeping.js';
+import { releaseThrough, releaseToStop } from '../game/physics/aim-weight.js';
+import { HALF_WIDTH, STONE_RADIUS, distanceToButton, isGuard } from '../game/physics/sheet-measures.js';
+import { Throw } from '../game/physics/throw-simulation.js';
+import { faultsOf } from '../game/lab/drill-proof.js';
 
 const PER_FAMILY = 4;
 let state = Number(process.argv[2] ?? 1);
@@ -97,4 +97,4 @@ const mirror = (drill) => ({
 const drills = chosen.map((drill, i) => ({ id: i + 1, ...(drill.release.handle === (i % 2 ? 1 : -1) ? drill : mirror(drill)) }));
 const faulty = drills.filter((drill) => faultsOf(drill).length);
 if (faulty.length) throw new Error(`Mirrored drills failed: ${faulty.map((drill) => drill.id)}`);
-writeFileSync(join(import.meta.dirname, '../game/src/lab/drills.js'), `// Written by tools/find-drills.mjs. tests/lab.test.mjs plays every one again.\nexport const DRILLS = [\n${drills.map((drill) => `  ${JSON.stringify(drill)},`).join('\n')}\n];\n`);
+writeFileSync(join(import.meta.dirname, '../game/lab/drills.js'), `// Written by tools/find-drills.mjs. tests/lab.test.mjs plays every one again.\nexport const DRILLS = [\n${drills.map((drill) => `  ${JSON.stringify(drill)},`).join('\n')}\n];\n`);

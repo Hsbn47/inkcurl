@@ -1,13 +1,13 @@
 // Every lab drill, and every label, must be earned.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DRILLS } from '../game/src/lab/drills.js';
-import { passes } from '../game/src/lab/goals.js';
-import { faultsOf, playDrill } from '../game/src/lab/proof.js';
-import { releaseThrough, releaseToStop } from '../game/src/physics/aim.js';
-import { Throw, makeStone, playOut } from '../game/src/physics/throw.js';
-import { unsweptTwin } from '../game/src/replay/twin.js';
-import { describe, isSweepSave, takenOut } from '../game/src/replay/verdict.js';
+import { DRILLS } from '../game/lab/drills.js';
+import { passes } from '../game/lab/drill-goals.js';
+import { faultsOf, playDrill } from '../game/lab/drill-proof.js';
+import { releaseThrough, releaseToStop } from '../game/physics/aim-weight.js';
+import { Throw, makeStone, playOut } from '../game/physics/throw-simulation.js';
+import { unsweptTwin } from '../game/replay/unswept-twin.js';
+import { describe, isSweepSave, takenOut } from '../game/replay/shot-verdict.js';
 
 for (const drill of DRILLS) test(`drill ${drill.id}, ${drill.family}, needs the right sweep and forgives a slow hand`, () => assert.deepEqual(faultsOf(drill), []));
 

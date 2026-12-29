@@ -1,13 +1,13 @@
 // Counting, hammer, turns and the end of a match.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Game } from '../game/src/game.js';
-import { HOUSE_RADIUS, STONE_RADIUS } from '../game/src/physics/sheet.js';
-import { Throw, makeStone, playOut } from '../game/src/physics/throw.js';
-import { releaseThrough } from '../game/src/physics/aim.js';
-import { brokeGuardZone } from '../game/src/rules/guardzone.js';
-import { Match } from '../game/src/rules/match.js';
-import { scoreEnd } from '../game/src/rules/scoring.js';
+import { Game } from '../game/game-flow.js';
+import { HOUSE_RADIUS, STONE_RADIUS } from '../game/physics/sheet-measures.js';
+import { Throw, makeStone, playOut } from '../game/physics/throw-simulation.js';
+import { releaseThrough } from '../game/physics/aim-weight.js';
+import { brokeGuardZone } from '../game/rules/free-guard-zone.js';
+import { Match } from '../game/rules/match.js';
+import { scoreEnd } from '../game/rules/end-scoring.js';
 
 const RED = 0, BLUE = 1;
 const lie = (...stones) => stones.map(([team, x], i) => makeStone(`s${i}`, team, x, 0));

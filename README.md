@@ -6,7 +6,7 @@
 
 Curling where you see what the sweep saved. After every stone the review draws two paths on the same ice: the one your brooms made, and the one the same stone takes when nobody sweeps. If the second one ends in a guard, that was a SWEEP SAVE.
 
-![INKCURL: the last stone of end 3 slides past a guard, and a dashed line shows where it hits without sweeping](screenshots/1-cover.jpg)
+![INKCURL: two blue sweepers have just lifted their brooms from a stone that curled into the house, and a dashed line shows it hitting a red guard without the sweep](screenshots/1-cover.jpg)
 
 - A full match from above: sixteen stones an end, hammer, steals, blank ends, extra ends and guards that are safe until five stones are thrown.
 - One set of physics moves the live stone, the unswept twin and the computer's plans. Sweeping cuts friction and curl together, so the stone goes straighter and further.
@@ -35,9 +35,19 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 ## Files
 
-`game/src/physics` moves the stones, `rules` keeps the match, `skip` is the computer captain, `replay` makes the unswept twin and is the only place a label comes from, `lab` holds the drills and their proof, `view` draws the ice and `ui` the words. `game/src/game.js` is the flow of play. `moments.js` replays the seeded matches in the screenshots.
+| Folder in `game` | Job |
+| --- | --- |
+| `physics` | Throw simulation, friction and curl, stone contact, sweeping, and turning an aim into a release |
+| `rules` | The match, the score of an end, the free guard zone |
+| `replay` | The unswept twin of every throw, and the only place a shot label comes from |
+| `lab` | The twelve drills, what each asks for, and the proof each one passes |
+| `skip` | The computer captain |
+| `view` | The ice, stones, sweepers, paths and sheet map, drawn in code at a slant |
+| `ui` | Scoreboard, result card and menu |
 
-Stones and curl are drawn larger than on a real sheet so both read from above.
+`game-flow.js` runs the turns. `picture-moments.js` replays the one seeded match all four screenshots come from: two computer captains, except for the cover's throw. That throw is aimed, let go and swept by a script through the player's controls, and everything after it follows from the game.
+
+Stones, sweepers and curl are drawn larger than on a real sheet so both read from above.
 
 ---
 

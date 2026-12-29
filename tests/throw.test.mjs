@@ -1,14 +1,14 @@
 // What a throw must do: slide, curl, answer the brush, and hit what it touches.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Game } from '../game/src/game.js';
-import { DRILLS } from '../game/src/lab/drills.js';
-import { releaseToStop } from '../game/src/physics/aim.js';
-import { brushThrough } from '../game/src/physics/brush.js';
-import { resolveContacts } from '../game/src/physics/contact.js';
-import { STONE_RADIUS, distanceToButton } from '../game/src/physics/sheet.js';
-import { Throw, makeStone, playOut } from '../game/src/physics/throw.js';
-import { unsweptTwin } from '../game/src/replay/twin.js';
+import { Game } from '../game/game-flow.js';
+import { DRILLS } from '../game/lab/drills.js';
+import { releaseToStop, speedAt, weightOf } from '../game/physics/aim-weight.js';
+import { brushThrough } from '../game/physics/sweeping.js';
+import { resolveContacts } from '../game/physics/stone-contact.js';
+import { STEP, STONE_RADIUS, distanceToButton } from '../game/physics/sheet-measures.js';
+import { Throw, makeStone, playOut } from '../game/physics/throw-simulation.js';
+import { unsweptTwin } from '../game/replay/unswept-twin.js';
 
 const draw = releaseToStop({ x: 0, y: 0 }, 1);
 const thrown = (release, stones = []) => new Throw(stones, { id: 'me', team: 0, release });
@@ -17,10 +17,33 @@ test('a draw aimed at the button rests on it', () => {
   assert.ok(distanceToButton(playOut(thrown(draw)).stone) < 0.05);
 });
 
+test('a weight is named after where its stone stops', () => {
+  for (const [x, name] of [[-3.5, 'GUARD'], [-1.5, 'DRAW'], [1.5, 'DRAW'], [2.6, 'HIT']]) assert.equal(weightOf(releaseToStop({ x, y: 0 }, 1).speed), name);
+  assert.equal(weightOf(speedAt(1)), 'HIT');
+});
+
 test('without a brush the stone and its twin share one path', () => {
   const real = thrown(draw), path = [{ x: real.stone.x, y: real.stone.y }];
   while (!real.done) { real.step(0); path.push({ x: real.stone.x, y: real.stone.y }); }
   assert.deepEqual(unsweptTwin(real).path, path);
+});
+
+test('the marked parting is where the brush pulled the two paths apart', () => {
+  const game = new Game();
+  game.startDrill(4); game.release();
+  const [from, to] = game.drill.sweep;
+  while (game.phase === 'slide') { game.held = game.thrown.time >= from && game.thrown.time < to; game.update(STEP); }
+  const { parting, twin, track, thrown } = game.last, path = track.get(thrown.stone.id);
+  const beside = ({ x }) => twin.path.reduce((near, point) => (Math.abs(point.x - x) < Math.abs(near.x - x) ? point : near));
+  assert.ok(parting.time > from && parting.x < twin.contact.x);
+  for (const point of path.filter(({ time }) => time < parting.time)) assert.ok(Math.abs(point.y - beside(point).y) < 0.035);
+});
+
+test('an unswept stone never parts from its twin', () => {
+  const game = new Game();
+  game.startDrill(4); game.release();
+  while (game.phase === 'slide') game.update(STEP);
+  assert.equal(game.last.parting, null);
 });
 
 test('the twin meets the same guard the real stone met', () => {
